@@ -1,0 +1,79 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1020">
+  <title>Pedestrian Crossing Safety Monitor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Pedestrian Crossing Safety home">
+        <span class="brand-mark">PX</span>
+        <span><strong>Crossing Monitor</strong><small>ESP8266 · LIVE SAFETY SYSTEM</small></span>
+      </a>
+      <div class="header-status"><span class="pulse" id="connection-dot"></span><span id="connection-label">Connecting…</span></div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> IOT SAFETY PROTOTYPE</div>
+          <h1>Pedestrian Crossing<br><span>Safety Monitor</span></h1>
+          <p>Real-time proximity monitoring for a safer crossing demonstration.</p>
+        </div>
+        <div class="threshold-card"><span class="threshold-icon">↔</span><div><small>DETECTION THRESHOLD</small><strong>{{ threshold }} <em>cm</em></strong></div></div>
+      </section>
+
+      <section class="mode-panel panel">
+        <div><div class="section-kicker">DATA SOURCE</div><h2>Communication mode</h2><p>Choose which incoming source the dashboard displays.</p></div>
+        <div class="mode-control" role="group" aria-label="Select communication mode">
+          <button class="mode-button active" data-mode="wifi" type="button"><span class="mode-icon">⌁</span> Wi-Fi Mode</button>
+          <button class="mode-button" data-mode="usb" type="button"><span class="mode-icon">▣</span> USB Mode</button>
+        </div>
+        <div class="mode-caption">DISPLAYING <strong id="mode-name">WI-FI</strong> DATA</div>
+      </section>
+
+      <section class="alert-banner state-wait" id="alert-banner" aria-live="polite">
+        <div class="alert-symbol" id="alert-symbol">…</div>
+        <div><div class="alert-kicker" id="alert-kicker">WAITING FOR DEVICE</div><h2 id="alert-title">No recent sensor data</h2><p id="alert-description">Select the source connected to your ESP8266.</p></div>
+        <div class="alert-distance"><span>LIVE DISTANCE</span><strong id="distance">—</strong><small>centimeters</small></div>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel signal-panel">
+          <div class="panel-heading"><div><div class="section-kicker">CROSSING STATE</div><h2>Traffic signal</h2></div><span class="live-tag"><i></i> LIVE</span></div>
+          <div class="signal-content">
+            <div class="traffic-light" id="traffic-light" aria-label="Traffic signal status">
+              <div class="lamp red-lamp" data-signal="RED"><span></span></div>
+              <div class="lamp blue-lamp" data-signal="WARNING"><span></span></div>
+              <div class="lamp green-lamp" data-signal="GREEN"><span></span></div>
+            </div>
+            <div class="signal-copy"><span class="signal-label">CURRENT SIGNAL</span><strong id="signal-name">—</strong><p id="pedestrian-status">Waiting for sensor data</p></div>
+          </div>
+        </article>
+
+        <article class="panel device-panel">
+          <div class="panel-heading"><div><div class="section-kicker">OUTPUTS</div><h2>Device indicators</h2></div><span class="device-chip">NODEMCU ESP8266</span></div>
+          <div class="indicators">
+            <div class="indicator" data-indicator="red_led"><span class="indicator-light red"></span><div><strong>Red LED</strong><small>STOP signal</small></div><b class="indicator-state">—</b></div>
+            <div class="indicator" data-indicator="blue_led"><span class="indicator-light blue"></span><div><strong>Blue LED</strong><small>Sensor warning</small></div><b class="indicator-state">—</b></div>
+            <div class="indicator" data-indicator="green_led"><span class="indicator-light green"></span><div><strong>Green LED</strong><small>Safe to cross</small></div><b class="indicator-state">—</b></div>
+            <div class="indicator" data-indicator="buzzer"><span class="indicator-light amber"></span><div><strong>Active buzzer</strong><small>Audible alert</small></div><b class="indicator-state">—</b></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="bottom-row">
+        <div class="panel source-panel"><div class="source-icon">⇄</div><div><div class="section-kicker">ACTIVE DATA SOURCE</div><strong id="source-label">Wi-Fi</strong><p id="source-help">ESP8266 HTTP updates</p></div><span class="source-state offline" id="source-state">OFFLINE</span></div>
+        <div class="panel update-panel"><div class="clock-icon">◷</div><div><div class="section-kicker">LAST DATA UPDATE</div><strong id="last-update">No data received</strong><p>Dashboard refreshes every second</p></div></div>
+      </section>
+
+      <div class="footnote"><span>ⓘ</span> Educational prototype only. Not certified for real-world traffic control.</div>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</body>
+</html>
