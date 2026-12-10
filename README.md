@@ -44,9 +44,15 @@ All grounds must be common. Never connect the 5V ECHO output directly to an ESP8
 
 - Windows 10/11
 - Python 3.10 or newer
-- VS Code (or another terminal)
-- Arduino IDE 2 with the ESP8266 board package installed
+- VS Code with the PlatformIO IDE extension (or PlatformIO Core CLI)
 - USB data cable and an available Windows COM port
+
+The firmware project is configured in `platformio.ini` for the NodeMCU
+ESP8266 (PlatformIO board ID `nodemcuv2`). The main firmware is
+`src/main.cpp`; `esp8266/pedestrian_node.ino` remains as a small Arduino IDE
+compatibility entry point. The firmware uses ESP8266 Arduino core libraries
+(`ESP8266WiFi`, `ESP8266HTTPClient`, and `WiFiClient`), so no additional
+PlatformIO library dependencies are required.
 
 ## Install Python dependencies
 
@@ -68,7 +74,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 ## Configure and run Wi-Fi mode
 
-1. In 'esp8266/pedestrian_node.ino', set 'WIFI_SSID' and 'WIFI_PASSWORD'.
+1. In 'src/main.cpp', set 'WIFI_SSID' and 'WIFI_PASSWORD'.
 2. Find your laptop's Wi-Fi IPv4 address. In PowerShell or Command Prompt, run:
 
    ~~~powershell
@@ -91,12 +97,12 @@ If your laptop IP changes, update 'SERVER_IP' and upload the firmware again. Do 
 
 ## Configure and run USB mode
 
-1. Connect the NodeMCU with a USB **data** cable. In Device Manager, expand **Ports (COM & LPT)** and note the entry for the board (for example, 'COM5'; use the COM port shown on your computer).
+1. Connect the NodeMCU with a USB **data** cable. In Device Manager, expand **Ports (COM & LPT)** and note the newly appearing USB serial device and its COM number. Compare the list with the board unplugged and connected; do not assume any existing COM number is the ESP8266.
 2. If Arduino Serial Monitor is open, close it so Python can own the port.
-3. In the VS Code terminal, configure the port for this session. Replace COM5 with your actual port:
+3. In the VS Code terminal, configure the port for this session. Replace `COMx` with the ESP8266 port actually reported by Windows:
 
    ~~~powershell
-   $env:CROSSING_SERIAL_PORT = "COM5"
+   $env:CROSSING_SERIAL_PORT = "COMx"
    python app.py
    ~~~
 
@@ -105,14 +111,53 @@ If your laptop IP changes, update 'SERVER_IP' and upload the firmware again. Do 
 
 The serial reader uses 115200 baud. The '/api/ports' endpoint lists COM ports visible to Python.
 
-## Upload firmware to NodeMCU
+## Build and upload firmware with PlatformIO
 
-1. Install Arduino IDE 2 and add the ESP8266 boards package using Arduino IDE's Boards Manager.
-2. Open 'esp8266/pedestrian_node.ino'.
-3. Choose a NodeMCU 1.0 (ESP-12E Module) or the matching NodeMCU ESP8266 board in **Tools → Board**. Select its COM port under **Tools → Port**.
-4. Set the Wi-Fi settings and laptop IPv4 address in the sketch. For USB-only use, Wi-Fi placeholders may remain; USB JSON output still works.
-5. Click **Verify**, then **Upload**.
-6. The sketch uses the ESP8266 core libraries 'ESP8266WiFi.h' and 'ESP8266HTTPClient.h'. No Arduino UNO or ESP32 code is used.
+Open the project root (the folder containing `platformio.ini`) in VS Code and
+install the PlatformIO IDE extension if needed. In the VS Code terminal:
+
+~~~powershell
+pio run
+pio device list
+~~~
+
+If `pio` is not recognized in the terminal and PlatformIO Core was installed
+with Python, use `py -m platformio` in place of `pio` in these commands.
+
+Connect the ESP8266 with a USB data cable and identify its newly appearing COM
+port using `pio device list` or Device Manager. To compare, run `pio device
+list` once with the board unplugged and again after reconnecting it. Do not
+select a port described as a Bluetooth serial link. Replace `COMx` below with
+the port actually shown for the USB-to-serial device:
+
+~~~powershell
+$port = "COMx"
+pio run -t upload --upload-port $port
+pio device monitor --port $port --baud 115200
+~~~
+
+Close the monitor before uploading again. To clean and rebuild:
+
+~~~powershell
+pio run -t clean
+pio run
+~~~
+
+Before enabling Wi-Fi posting, set `WIFI_SSID`, `WIFI_PASSWORD`, and
+`SERVER_IP` in `src/main.cpp`. For USB serial monitoring, the Wi-Fi placeholders
+can remain unchanged. The firmware prints JSON at 115200 baud.
+
+If the ESP8266 does not appear as a COM port, try a known USB data cable and
+another USB port. In Device Manager, inspect the new device under **Other
+devices** or **Ports (COM & LPT)** and check **Properties → Details → Hardware
+Ids**. A USB-to-serial device with VID `1A86` is commonly a WCH CH340/CH341;
+install the driver from [WCH](https://www.wch-ic.com/downloads/CH341SER_EXE.html).
+VID `10C4` is commonly a Silicon Labs CP210x; install the
+[CP210x VCP driver](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers).
+After installing, reconnect the board and confirm that the device appears under
+**Ports (COM & LPT)** with a COM number. Choose that number, not a Bluetooth
+serial port. If neither ID is present, check the board markings and USB
+cable/connector; some boards use a different USB-to-serial chip.
 
 ## Troubleshooting
 
